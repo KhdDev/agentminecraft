@@ -3,7 +3,7 @@
   "id": "claude-companion",
   "version": "${version}",
   "name": "Claude Companion",
-  "description": "An AI companion powered by Claude that follows you, talks to you, and acts in the world.",
+  "description": "An AI companion powered by Gemini that follows you, talks to you, and acts in the world.",
   "authors": ["lzkkk"],
   "contact": {
     "sources": "https://github.com/lzkkk/claude-companion"

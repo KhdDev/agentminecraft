@@ -21,6 +21,6 @@ class ClaudeConsoleItem(settings: Settings) : Item(settings) {
     }
 
     override fun getName(stack: ItemStack): Text {
-        return Text.literal("Console Claude").formatted(Formatting.GOLD)
+        return Text.literal("Console Gemini").formatted(Formatting.GOLD)
     }
 }

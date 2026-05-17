@@ -117,7 +117,7 @@ object CompanionApi {
         ClaudeCompanionMod.apiClient.sendMessage(
             userMessage = message,
             systemPrompt = ClaudeCompanionMod.contextBuilder.buildSystemPrompt(player),
-            model = ModelTier.SONNET,
+            model = ModelTier.FLASH,
             onResponse = { response -> onResponse(response.text) },
             onError = onError
         )

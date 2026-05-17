@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget
 import net.minecraft.client.gui.widget.TextFieldWidget
 import net.minecraft.text.Text
 
-class CustomChatScreen : Screen(Text.literal("Chat avec Claude")) {
+class CustomChatScreen : Screen(Text.literal("Chat avec Gemini")) {
 
     private lateinit var inputField: TextFieldWidget
     private val chatHistory = mutableListOf<ChatLine>()
@@ -24,7 +24,7 @@ class CustomChatScreen : Screen(Text.literal("Chat avec Claude")) {
 
         inputField = TextFieldWidget(textRenderer, chatX, inputY, chatWidth - 60, 20, Text.literal("Message"))
         inputField.setMaxLength(512)
-        inputField.setPlaceholder(Text.literal("Écrire à Claude..."))
+        inputField.setPlaceholder(Text.literal("Écrire à Gemini..."))
         addDrawableChild(inputField)
         setFocused(inputField)
 
@@ -43,7 +43,7 @@ class CustomChatScreen : Screen(Text.literal("Chat avec Claude")) {
         inputField.text = ""
 
         val player = client?.player ?: return
-        player.networkHandler?.sendChatMessage("@claude $text")
+        player.networkHandler?.sendChatMessage("@gemini $text")
     }
 
     fun addResponse(sender: String, message: String) {

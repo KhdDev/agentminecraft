@@ -1,5 +1,5 @@
 {
-  "key.claude-companion.config": "Ouvrir la config Claude",
-  "key.claude-companion.chat": "Ouvrir le chat Claude",
-  "category.claude-companion": "Claude Companion"
+  "key.claude-companion.config": "Ouvrir la config Gemini",
+  "key.claude-companion.chat": "Ouvrir le chat Gemini",
+  "category.claude-companion": "Gemini Companion"
 }

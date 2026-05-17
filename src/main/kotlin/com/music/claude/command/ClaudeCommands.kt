@@ -40,7 +40,7 @@ object ClaudeCommands {
                         val player = ctx.source.player ?: return@executes 0
                         player.inventory.insertStack(ItemStack(ModItems.CLAUDE_CONSOLE))
                         ctx.source.sendFeedback(
-                            { Text.literal("Console Claude ajoutée à l'inventaire !").formatted(Formatting.GOLD) },
+                            { Text.literal("Console Gemini ajoutée à l'inventaire !").formatted(Formatting.GOLD) },
                             false
                         )
                         1

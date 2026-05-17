@@ -19,8 +19,6 @@ class ClaudeApiClient(private val config: ModConfig) {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val json = Json { ignoreUnknownKeys = true }
 
-    private val API_URL = "https://api.anthropic.com/v1/messages"
-
     var totalTokensUsed: Long = 0
         private set
 
@@ -28,55 +26,85 @@ class ClaudeApiClient(private val config: ModConfig) {
         userMessage: String,
         systemPrompt: String,
         tools: List<JsonObject> = emptyList(),
-        model: ModelTier = ModelTier.SONNET,
+        model: ModelTier = ModelTier.FLASH,
         onResponse: (ClaudeResponse) -> Unit,
         onError: (String) -> Unit
     ) {
         if (!config.hasApiKey()) {
-            onError("API key not configured. Press K to open settings.")
+            onError("Clé API non configurée. Appuie sur K pour ouvrir les paramètres.")
             return
         }
 
         scope.launch {
             try {
-                val response = callApi(userMessage, systemPrompt, tools, model)
+                val response = callGeminiApi(userMessage, systemPrompt, tools, model)
                 withContext(Dispatchers.Default) {
                     onResponse(response)
                 }
             } catch (e: Exception) {
                 ClaudeCompanionMod.logger.error("API call failed", e)
                 withContext(Dispatchers.Default) {
-                    onError("API error: ${e.message}")
+                    onError("Erreur API : ${e.message}")
                 }
             }
         }
     }
 
-    private suspend fun callApi(
+    private suspend fun callGeminiApi(
         userMessage: String,
         systemPrompt: String,
         tools: List<JsonObject>,
         model: ModelTier
     ): ClaudeResponse {
+        val apiUrl = "https://generativelanguage.googleapis.com/v1beta/models/${model.modelId}:generateContent?key=${config.apiKey}"
+
         val requestBody = buildJsonObject {
-            put("model", model.modelId)
-            put("max_tokens", 1024)
-            put("system", systemPrompt)
-            putJsonArray("messages") {
-                addJsonObject {
-                    put("role", "user")
-                    put("content", userMessage)
+            // System instruction
+            putJsonObject("system_instruction") {
+                putJsonArray("parts") {
+                    addJsonObject { put("text", systemPrompt) }
                 }
             }
+
+            // User message
+            putJsonArray("contents") {
+                addJsonObject {
+                    put("role", "user")
+                    putJsonArray("parts") {
+                        addJsonObject { put("text", userMessage) }
+                    }
+                }
+            }
+
+            // Tools (convert from Claude format to Gemini format)
             if (tools.isNotEmpty()) {
-                put("tools", JsonArray(tools))
+                putJsonArray("tools") {
+                    addJsonObject {
+                        putJsonArray("function_declarations") {
+                            for (tool in tools) {
+                                addJsonObject {
+                                    put("name", tool["name"]?.jsonPrimitive?.content ?: "")
+                                    put("description", tool["description"]?.jsonPrimitive?.content ?: "")
+                                    val inputSchema = tool["input_schema"]?.jsonObject
+                                    if (inputSchema != null) {
+                                        put("parameters", inputSchema)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Generation config
+            putJsonObject("generation_config") {
+                put("max_output_tokens", 1024)
+                put("temperature", 0.7)
             }
         }
 
         val request = Request.Builder()
-            .url(API_URL)
-            .addHeader("x-api-key", config.apiKey)
-            .addHeader("anthropic-version", "2023-06-01")
+            .url(apiUrl)
             .addHeader("content-type", "application/json")
             .post(requestBody.toString().toRequestBody("application/json".toMediaType()))
             .build()
@@ -92,16 +120,16 @@ class ClaudeApiClient(private val config: ModConfig) {
 
                 override fun onResponse(call: Call, response: Response) {
                     response.use { resp ->
+                        val body = resp.body?.string() ?: ""
                         if (!resp.isSuccessful) {
                             continuation.resumeWith(
-                                Result.failure(Exception("API returned ${resp.code}: ${resp.body?.string()}"))
+                                Result.failure(Exception("API returned ${resp.code}: $body"))
                             )
                             return
                         }
 
-                        val body = resp.body?.string() ?: ""
                         val parsed = json.parseToJsonElement(body).jsonObject
-                        val result = parseResponse(parsed)
+                        val result = parseGeminiResponse(parsed)
                         totalTokensUsed += result.inputTokens + result.outputTokens
                         continuation.resumeWith(Result.success(result))
                     }
@@ -110,34 +138,46 @@ class ClaudeApiClient(private val config: ModConfig) {
         }
     }
 
-    private fun parseResponse(json: JsonObject): ClaudeResponse {
-        val content = json["content"]?.jsonArray ?: JsonArray(emptyList())
-        val usage = json["usage"]?.jsonObject
-
+    private fun parseGeminiResponse(json: JsonObject): ClaudeResponse {
+        val candidates = json["candidates"]?.jsonArray
         val textBlocks = mutableListOf<String>()
         val toolCalls = mutableListOf<ToolCall>()
 
-        for (block in content) {
-            val obj = block.jsonObject
-            when (obj["type"]?.jsonPrimitive?.content) {
-                "text" -> textBlocks.add(obj["text"]?.jsonPrimitive?.content ?: "")
-                "tool_use" -> {
-                    toolCalls.add(
-                        ToolCall(
-                            id = obj["id"]?.jsonPrimitive?.content ?: "",
-                            name = obj["name"]?.jsonPrimitive?.content ?: "",
-                            input = obj["input"]?.jsonObject ?: JsonObject(emptyMap())
-                        )
-                    )
+        if (candidates != null && candidates.isNotEmpty()) {
+            val content = candidates[0].jsonObject["content"]?.jsonObject
+            val parts = content?.get("parts")?.jsonArray
+
+            if (parts != null) {
+                for (part in parts) {
+                    val obj = part.jsonObject
+
+                    // Text response
+                    val text = obj["text"]?.jsonPrimitive?.contentOrNull
+                    if (text != null) {
+                        textBlocks.add(text)
+                    }
+
+                    // Function call
+                    val functionCall = obj["functionCall"]?.jsonObject
+                    if (functionCall != null) {
+                        val name = functionCall["name"]?.jsonPrimitive?.content ?: ""
+                        val args = functionCall["args"]?.jsonObject ?: JsonObject(emptyMap())
+                        toolCalls.add(ToolCall(id = name, name = name, input = args))
+                    }
                 }
             }
         }
 
+        // Token usage
+        val usageMetadata = json["usageMetadata"]?.jsonObject
+        val inputTokens = usageMetadata?.get("promptTokenCount")?.jsonPrimitive?.longOrNull ?: 0
+        val outputTokens = usageMetadata?.get("candidatesTokenCount")?.jsonPrimitive?.longOrNull ?: 0
+
         return ClaudeResponse(
             text = textBlocks.joinToString("\n"),
             toolCalls = toolCalls,
-            inputTokens = usage?.get("input_tokens")?.jsonPrimitive?.long ?: 0,
-            outputTokens = usage?.get("output_tokens")?.jsonPrimitive?.long ?: 0
+            inputTokens = inputTokens,
+            outputTokens = outputTokens
         )
     }
 
@@ -161,7 +201,7 @@ data class ToolCall(
 )
 
 enum class ModelTier(val modelId: String) {
-    HAIKU("claude-haiku-4-5-20251001"),
-    SONNET("claude-sonnet-4-6-20250514"),
-    OPUS("claude-opus-4-6-20250514")
+    FLASH("gemini-2.0-flash"),
+    PRO("gemini-2.5-pro-preview-05-06"),
+    FLASH_LITE("gemini-2.0-flash-lite")
 }

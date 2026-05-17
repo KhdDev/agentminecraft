@@ -9,7 +9,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget
 import net.minecraft.text.Text
 import net.minecraft.util.Formatting
 
-class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Companion - Configuration")) {
+class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Gemini Companion - Configuration")) {
 
     private enum class Tab(val label: String, val color: Int) {
         GENERAL("Général", 0xFFD700),
@@ -217,7 +217,7 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         apiKeyField = TextFieldWidget(textRenderer, cx - 100, y + 15, 200, 18, Text.literal("Clé API"))
         apiKeyField!!.text = config.apiKey
         apiKeyField!!.setMaxLength(256)
-        apiKeyField!!.setPlaceholder(Text.literal("sk-ant-..."))
+        apiKeyField!!.setPlaceholder(Text.literal("AIza..."))
         addDrawableChild(apiKeyField!!)
 
         budgetField = TextFieldWidget(textRenderer, cx - 100, y + 55, 80, 18, Text.literal("Budget"))
@@ -225,7 +225,7 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         budgetField!!.setMaxLength(10)
         addDrawableChild(budgetField!!)
 
-        addToggleButton(cx, y + 90, "Mode éco (Haiku uniquement)", config.economicMode) {
+        addToggleButton(cx, y + 90, "Mode éco (Flash Lite)", config.economicMode) {
             config.economicMode = !config.economicMode
             rebuildContent()
         }

@@ -9,8 +9,8 @@ import java.nio.file.Path
 @Serializable
 data class ModConfig(
     // General
-    var apiKey: String = "",
-    var companionName: String = "Claude",
+    var apiKey: String = "",  // Google Gemini API key
+    var companionName: String = "Gemini",
     var autonomyMode: AutonomyMode = AutonomyMode.ON_DEMAND,
     var language: String = "auto",
 

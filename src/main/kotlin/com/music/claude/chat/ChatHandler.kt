@@ -12,7 +12,7 @@ import net.minecraft.util.Formatting
 
 class ChatHandler {
 
-    private val PREFIX = "@claude"
+    private val PREFIX = "@gemini"
     private val actionExecutor = ActionExecutor()
 
     fun getActionExecutor(): ActionExecutor = actionExecutor
@@ -54,7 +54,7 @@ class ChatHandler {
 
         val systemPrompt = ClaudeCompanionMod.contextBuilder.buildSystemPrompt(player)
         val tools = actionExecutor.getToolDefinitions()
-        val model = if (config.economicMode) ModelTier.HAIKU else ModelTier.SONNET
+        val model = if (config.economicMode) ModelTier.FLASH_LITE else ModelTier.FLASH
 
         rateLimiter.recordRequest()
 

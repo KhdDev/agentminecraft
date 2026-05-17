@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget
 import net.minecraft.client.gui.widget.TextFieldWidget
 import net.minecraft.text.Text
 
-class ApiKeyScreen(parent: Screen?) : Screen(Text.literal("Claude Companion - Configuration")) {
+class ApiKeyScreen(parent: Screen?) : Screen(Text.literal("Gemini Companion - Configuration")) {
 
     private lateinit var apiKeyField: TextFieldWidget
     private lateinit var nameField: TextFieldWidget
@@ -21,7 +21,7 @@ class ApiKeyScreen(parent: Screen?) : Screen(Text.literal("Claude Companion - Co
         apiKeyField = TextFieldWidget(textRenderer, centerX - 100, startY, 200, 20, Text.literal("Clé API"))
         apiKeyField.setMaxLength(256)
         apiKeyField.text = ClaudeCompanionMod.config.apiKey
-        apiKeyField.setPlaceholder(Text.literal("sk-ant-..."))
+        apiKeyField.setPlaceholder(Text.literal("AIza..."))
         addDrawableChild(apiKeyField)
 
         nameField = TextFieldWidget(textRenderer, centerX - 100, startY + 40, 200, 20, Text.literal("Nom"))

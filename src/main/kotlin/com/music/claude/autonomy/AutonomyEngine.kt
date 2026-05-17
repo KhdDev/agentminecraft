@@ -73,7 +73,7 @@ class AutonomyEngine {
             userMessage = context,
             systemPrompt = buildInitiativeSystemPrompt(player),
             tools = emptyList(),
-            model = if (ClaudeCompanionMod.config.economicMode) ModelTier.HAIKU else ModelTier.HAIKU,
+            model = if (ClaudeCompanionMod.config.economicMode) ModelTier.FLASH_LITE else ModelTier.FLASH_LITE,
             onResponse = { response ->
                 player.server.execute {
                     if (response.text.isNotBlank() && !response.text.contains("NOTHING")) {
@@ -103,7 +103,7 @@ class AutonomyEngine {
             userMessage = "Continue the mission: $mission. What should I do next?",
             systemPrompt = buildAutoPilotSystemPrompt(player, mission),
             tools = actionExecutor.getToolDefinitions(),
-            model = if (ClaudeCompanionMod.config.economicMode) ModelTier.HAIKU else ModelTier.SONNET,
+            model = if (ClaudeCompanionMod.config.economicMode) ModelTier.FLASH_LITE else ModelTier.FLASH,
             onResponse = { response ->
                 player.server.execute {
                     if (response.text.isNotBlank()) {
