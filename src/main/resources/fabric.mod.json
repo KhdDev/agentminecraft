@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "claude-companion",
+  "version": "${version}",
+  "name": "Claude Companion",
+  "description": "An AI companion powered by Claude that follows you, talks to you, and acts in the world.",
+  "authors": ["lzkkk"],
+  "contact": {
+    "sources": "https://github.com/lzkkk/claude-companion"
+  },
+  "license": "All-Rights-Reserved",
+  "icon": "assets/claude-companion/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      {
+        "adapter": "kotlin",
+        "value": "com.music.claude.ClaudeCompanionMod"
+      }
+    ],
+    "client": [
+      {
+        "adapter": "kotlin",
+        "value": "com.music.claude.ClaudeCompanionClient"
+      }
+    ]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "fabric-language-kotlin": ">=1.11.0",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}
