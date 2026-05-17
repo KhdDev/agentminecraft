@@ -7,7 +7,7 @@ import net.minecraft.client.gui.widget.ButtonWidget
 import net.minecraft.client.gui.widget.TextFieldWidget
 import net.minecraft.text.Text
 
-class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
+class CustomChatScreen : Screen(Text.literal("Chat avec Claude")) {
 
     private lateinit var inputField: TextFieldWidget
     private val chatHistory = mutableListOf<ChatLine>()
@@ -22,16 +22,14 @@ class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
         val chatX = (width - chatWidth) / 2
         val inputY = height - 40
 
-        // Input field
         inputField = TextFieldWidget(textRenderer, chatX, inputY, chatWidth - 60, 20, Text.literal("Message"))
         inputField.setMaxLength(512)
-        inputField.setPlaceholder(Text.literal("Write to Claude..."))
+        inputField.setPlaceholder(Text.literal("Écrire à Claude..."))
         addDrawableChild(inputField)
         setFocused(inputField)
 
-        // Send button
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("Send")) {
+            ButtonWidget.builder(Text.literal("Envoyer")) {
                 sendMessage()
             }.dimensions(chatX + chatWidth - 55, inputY, 55, 20).build()
         )
@@ -41,10 +39,9 @@ class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
         val text = inputField.text.trim()
         if (text.isEmpty()) return
 
-        chatHistory.add(ChatLine("You", text, 0x55FF55))
+        chatHistory.add(ChatLine("Toi", text, 0x55FF55))
         inputField.text = ""
 
-        // Send via the chat handler mechanism
         val player = client?.player ?: return
         player.networkHandler?.sendChatMessage("@claude $text")
     }
@@ -62,13 +59,10 @@ class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
         val chatBottom = height - 50
         val lineHeight = 12
 
-        // Chat panel background
         context.fill(chatX - 5, chatTop - 5, chatX + chatWidth + 5, chatBottom + 5, 0xCC000000.toInt())
 
-        // Title
-        context.drawCenteredTextWithShadow(textRenderer, "§6Chat with ${ClaudeCompanionMod.config.companionName}", width / 2, 15, 0xFFD700)
+        context.drawCenteredTextWithShadow(textRenderer, "§6Chat avec ${ClaudeCompanionMod.config.companionName}", width / 2, 15, 0xFFD700)
 
-        // Chat lines
         val maxVisibleLines = (chatBottom - chatTop) / lineHeight
         val startIndex = maxOf(0, chatHistory.size - maxVisibleLines - scrollOffset)
         val endIndex = minOf(chatHistory.size, startIndex + maxVisibleLines)
@@ -76,9 +70,8 @@ class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
         var y = chatTop
         for (i in startIndex until endIndex) {
             val line = chatHistory[i]
-            val prefix = "§${if (line.sender == "You") "a" else "6"}[${line.sender}] §f"
+            val prefix = "§${if (line.sender == "Toi") "a" else "6"}[${line.sender}] §f"
 
-            // Word wrap
             val fullText = "$prefix${line.message}"
             val maxWidth = chatWidth - 10
             val wrapped = wrapText(fullText, maxWidth)
@@ -102,12 +95,10 @@ class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
                 lines.add(remaining)
                 break
             }
-            // Find break point
             var breakAt = remaining.length
             while (breakAt > 0 && textRenderer.getWidth(remaining.substring(0, breakAt)) > maxWidth) {
                 breakAt--
             }
-            // Try to break at space
             val spaceAt = remaining.lastIndexOf(' ', breakAt)
             if (spaceAt > 0) breakAt = spaceAt
             lines.add(remaining.substring(0, breakAt))
@@ -122,7 +113,7 @@ class CustomChatScreen : Screen(Text.literal("Chat with Claude")) {
     }
 
     override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean {
-        if (keyCode == 257) { // Enter
+        if (keyCode == 257) {
             sendMessage()
             return true
         }

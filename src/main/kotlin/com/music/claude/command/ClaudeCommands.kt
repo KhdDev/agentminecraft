@@ -19,7 +19,7 @@ object ClaudeCommands {
                         val player = ctx.source.player ?: return@executes 0
                         ClaudeCompanionMod.companionManager.spawnCompanion(player)
                         ctx.source.sendFeedback(
-                            { Text.literal("Companion spawned!").formatted(Formatting.GOLD) },
+                            { Text.literal("Compagnon invoqué !").formatted(Formatting.GOLD) },
                             false
                         )
                         1
@@ -29,7 +29,7 @@ object ClaudeCommands {
                     literal("despawn").executes { ctx ->
                         ClaudeCompanionMod.companionManager.despawnCompanion()
                         ctx.source.sendFeedback(
-                            { Text.literal("Companion despawned.").formatted(Formatting.GRAY) },
+                            { Text.literal("Compagnon renvoyé.").formatted(Formatting.GRAY) },
                             false
                         )
                         1
@@ -40,7 +40,7 @@ object ClaudeCommands {
                         val player = ctx.source.player ?: return@executes 0
                         player.inventory.insertStack(ItemStack(ModItems.CLAUDE_CONSOLE))
                         ctx.source.sendFeedback(
-                            { Text.literal("Claude Console added to inventory!").formatted(Formatting.GOLD) },
+                            { Text.literal("Console Claude ajoutée à l'inventaire !").formatted(Formatting.GOLD) },
                             false
                         )
                         1
@@ -53,9 +53,9 @@ object ClaudeCommands {
                         val hasKey = ClaudeCompanionMod.config.hasApiKey()
                         ctx.source.sendFeedback({
                             Text.literal("=== Claude Companion ===\n").formatted(Formatting.GOLD)
-                                .append(Text.literal("API Key: ${if (hasKey) "configured" else "NOT SET"}\n").formatted(if (hasKey) Formatting.GREEN else Formatting.RED))
-                                .append(Text.literal("Companion: ${if (alive) "alive" else "not spawned"}\n").formatted(if (alive) Formatting.GREEN else Formatting.GRAY))
-                                .append(Text.literal("Tokens used: $tokens").formatted(Formatting.AQUA))
+                                .append(Text.literal("Clé API : ${if (hasKey) "configurée" else "NON CONFIGURÉE"}\n").formatted(if (hasKey) Formatting.GREEN else Formatting.RED))
+                                .append(Text.literal("Compagnon : ${if (alive) "en vie" else "non invoqué"}\n").formatted(if (alive) Formatting.GREEN else Formatting.GRAY))
+                                .append(Text.literal("Tokens utilisés : $tokens").formatted(Formatting.AQUA))
                         }, false)
                         1
                     }

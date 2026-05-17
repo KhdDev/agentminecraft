@@ -78,28 +78,28 @@ data class ModConfig(
 
 @Serializable
 enum class AutonomyMode(val display: String) {
-    ON_DEMAND("On Demand"),
-    SMART_INITIATIVE("Smart Initiative"),
-    AUTO_PILOT("Auto-Pilot")
+    ON_DEMAND("Sur demande"),
+    SMART_INITIATIVE("Initiative intelligente"),
+    AUTO_PILOT("Auto-pilot")
 }
 
 @Serializable
 enum class MortalityMode(val display: String) {
     INVINCIBLE("Invincible"),
-    MORTAL_RESPAWN("Mortal (Auto Respawn)"),
-    MORTAL_PERMANENT("Mortal (Permanent)")
+    MORTAL_RESPAWN("Mortel (respawn auto)"),
+    MORTAL_PERMANENT("Mortel (définitif)")
 }
 
 @Serializable
 enum class BehaviorMode(val display: String) {
-    FOLLOW("Follow Player"),
-    GUARD("Guard Position"),
-    AUTONOMOUS("Autonomous")
+    FOLLOW("Suivre le joueur"),
+    GUARD("Garder la position"),
+    AUTONOMOUS("Autonome")
 }
 
 @Serializable
 enum class Aggressivity(val display: String) {
-    PASSIVE("Passive"),
-    DEFENSIVE("Defensive"),
-    AGGRESSIVE("Aggressive")
+    PASSIVE("Passif"),
+    DEFENSIVE("Défensif"),
+    AGGRESSIVE("Agressif")
 }

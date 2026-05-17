@@ -12,20 +12,19 @@ import net.minecraft.util.Formatting
 class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Companion - Configuration")) {
 
     private enum class Tab(val label: String, val color: Int) {
-        GENERAL("General", 0xFFD700),
-        MORTALITY("Mortality", 0xFF6B6B),
-        BEHAVIOR("Behavior", 0x6BCB77),
+        GENERAL("Général", 0xFFD700),
+        MORTALITY("Mortalité", 0xFF6B6B),
+        BEHAVIOR("Comportement", 0x6BCB77),
         WORKERS("Workers", 0x4D96FF),
         COMMUNICATION("Comm", 0xBB86FC),
         API("API", 0xFF9800),
-        MEMORY("Memory", 0x00BCD4),
+        MEMORY("Mémoire", 0x00BCD4),
         STATS("Stats", 0x9E9E9E)
     }
 
     private var currentTab = Tab.GENERAL
     private val config get() = ClaudeCompanionMod.config
 
-    // Widgets that need to be tracked for text fields
     private var apiKeyField: TextFieldWidget? = null
     private var nameField: TextFieldWidget? = null
     private var budgetField: TextFieldWidget? = null
@@ -50,7 +49,6 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
 
         for ((index, tab) in Tab.entries.withIndex()) {
             val x = startX + index * (tabWidth + 2)
-            val isActive = tab == currentTab
             val button = ButtonWidget.builder(Text.literal(tab.label)) {
                 currentTab = tab
                 rebuildContent()
@@ -74,9 +72,8 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
             Tab.STATS -> buildStatsTab(centerX, startY)
         }
 
-        // Save & Close buttons at bottom
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("Save")) {
+            ButtonWidget.builder(Text.literal("Sauvegarder")) {
                 apiKeyField?.let { config.apiKey = it.text }
                 nameField?.let { config.companionName = it.text }
                 budgetField?.let { config.monthlyBudgetUsd = it.text.toDoubleOrNull() ?: 50.0 }
@@ -84,7 +81,7 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
             }.dimensions(centerX - 105, height - 30, 100, 20).build()
         )
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("Save & Close")) {
+            ButtonWidget.builder(Text.literal("Sauver & Fermer")) {
                 apiKeyField?.let { config.apiKey = it.text }
                 nameField?.let { config.companionName = it.text }
                 budgetField?.let { config.monthlyBudgetUsd = it.text.toDoubleOrNull() ?: 50.0 }
@@ -94,43 +91,43 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         )
     }
 
-    // ====== GENERAL TAB ======
+    // ====== GÉNÉRAL ======
 
     private fun buildGeneralTab(cx: Int, y: Int) {
-        nameField = TextFieldWidget(textRenderer, cx - 100, y + 15, 200, 18, Text.literal("Name"))
+        nameField = TextFieldWidget(textRenderer, cx - 100, y + 15, 200, 18, Text.literal("Nom"))
         nameField!!.text = config.companionName
         nameField!!.setMaxLength(32)
         addDrawableChild(nameField!!)
 
-        addCycleButton(cx, y + 50, "Autonomy", config.autonomyMode.display) {
+        addCycleButton(cx, y + 50, "Autonomie", config.autonomyMode.display) {
             config.autonomyMode = cycleEnum(config.autonomyMode)
             rebuildContent()
         }
 
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("Spawn Companion")) {
+            ButtonWidget.builder(Text.literal("Invoquer le compagnon")) {
                 client?.player?.networkHandler?.sendCommand("claude spawn")
                 close()
             }.dimensions(cx - 75, y + 85, 150, 20).build()
         )
 
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("Despawn Companion")) {
+            ButtonWidget.builder(Text.literal("Renvoyer le compagnon")) {
                 client?.player?.networkHandler?.sendCommand("claude despawn")
                 close()
             }.dimensions(cx - 75, y + 110, 150, 20).build()
         )
     }
 
-    // ====== MORTALITY TAB ======
+    // ====== MORTALITÉ ======
 
     private fun buildMortalityTab(cx: Int, y: Int) {
-        addCycleButton(cx, y + 15, "Mortality", config.mortalityMode.display) {
+        addCycleButton(cx, y + 15, "Mortalité", config.mortalityMode.display) {
             config.mortalityMode = cycleEnum(config.mortalityMode)
             rebuildContent()
         }
 
-        addToggleButton(cx, y + 50, "Hunger", config.hungerEnabled) {
+        addToggleButton(cx, y + 50, "Faim", config.hungerEnabled) {
             config.hungerEnabled = !config.hungerEnabled
             rebuildContent()
         }
@@ -140,26 +137,25 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
             rebuildContent()
         }
 
-        addToggleButton(cx, y + 100, "Own Inventory", config.hasOwnInventory) {
+        addToggleButton(cx, y + 100, "Inventaire propre", config.hasOwnInventory) {
             config.hasOwnInventory = !config.hasOwnInventory
             rebuildContent()
         }
     }
 
-    // ====== BEHAVIOR TAB ======
+    // ====== COMPORTEMENT ======
 
     private fun buildBehaviorTab(cx: Int, y: Int) {
-        addCycleButton(cx, y + 15, "Default Mode", config.defaultBehavior.display) {
+        addCycleButton(cx, y + 15, "Mode par défaut", config.defaultBehavior.display) {
             config.defaultBehavior = cycleEnum(config.defaultBehavior)
             rebuildContent()
         }
 
-        addCycleButton(cx, y + 50, "Aggressivity", config.aggressivity.display) {
+        addCycleButton(cx, y + 50, "Agressivité", config.aggressivity.display) {
             config.aggressivity = cycleEnum(config.aggressivity)
             rebuildContent()
         }
 
-        // Follow distance: - / value / +
         addDrawableChild(
             ButtonWidget.builder(Text.literal("-")) {
                 config.followDistance = (config.followDistance - 1.0).coerceAtLeast(2.0)
@@ -174,10 +170,10 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         )
     }
 
-    // ====== WORKERS TAB ======
+    // ====== WORKERS ======
 
     private fun buildWorkersTab(cx: Int, y: Int) {
-        addToggleButton(cx, y + 15, "Workers Enabled", config.workersEnabled) {
+        addToggleButton(cx, y + 15, "Workers activés", config.workersEnabled) {
             config.workersEnabled = !config.workersEnabled
             rebuildContent()
         }
@@ -196,29 +192,29 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         )
     }
 
-    // ====== COMMUNICATION TAB ======
+    // ====== COMMUNICATION ======
 
     private fun buildCommunicationTab(cx: Int, y: Int) {
-        addToggleButton(cx, y + 15, "Minecraft Chat (@claude)", config.chatMcEnabled) {
+        addToggleButton(cx, y + 15, "Chat Minecraft (@claude)", config.chatMcEnabled) {
             config.chatMcEnabled = !config.chatMcEnabled
             rebuildContent()
         }
 
-        addToggleButton(cx, y + 50, "Custom Chat Window", config.chatCustomEnabled) {
+        addToggleButton(cx, y + 50, "Fenêtre de chat custom", config.chatCustomEnabled) {
             config.chatCustomEnabled = !config.chatCustomEnabled
             rebuildContent()
         }
 
-        addToggleButton(cx, y + 85, "Voice Commands", config.voiceEnabled) {
+        addToggleButton(cx, y + 85, "Commandes vocales", config.voiceEnabled) {
             config.voiceEnabled = !config.voiceEnabled
             rebuildContent()
         }
     }
 
-    // ====== API TAB ======
+    // ====== API ======
 
     private fun buildApiTab(cx: Int, y: Int) {
-        apiKeyField = TextFieldWidget(textRenderer, cx - 100, y + 15, 200, 18, Text.literal("API Key"))
+        apiKeyField = TextFieldWidget(textRenderer, cx - 100, y + 15, 200, 18, Text.literal("Clé API"))
         apiKeyField!!.text = config.apiKey
         apiKeyField!!.setMaxLength(256)
         apiKeyField!!.setPlaceholder(Text.literal("sk-ant-..."))
@@ -229,36 +225,35 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         budgetField!!.setMaxLength(10)
         addDrawableChild(budgetField!!)
 
-        addToggleButton(cx, y + 90, "Economic Mode (Haiku only)", config.economicMode) {
+        addToggleButton(cx, y + 90, "Mode éco (Haiku uniquement)", config.economicMode) {
             config.economicMode = !config.economicMode
             rebuildContent()
         }
     }
 
-    // ====== MEMORY TAB ======
+    // ====== MÉMOIRE ======
 
     private fun buildMemoryTab(cx: Int, y: Int) {
-        addToggleButton(cx, y + 15, "Short-Term Memory", config.shortMemoryEnabled) {
+        addToggleButton(cx, y + 15, "Mémoire courte", config.shortMemoryEnabled) {
             config.shortMemoryEnabled = !config.shortMemoryEnabled
             rebuildContent()
         }
 
-        addToggleButton(cx, y + 50, "Long-Term Memory", config.longMemoryEnabled) {
+        addToggleButton(cx, y + 50, "Mémoire longue", config.longMemoryEnabled) {
             config.longMemoryEnabled = !config.longMemoryEnabled
             rebuildContent()
         }
 
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("Clear Short-Term Memory")) {
+            ButtonWidget.builder(Text.literal("Effacer la mémoire courte")) {
                 ClaudeCompanionMod.memory.clear()
             }.dimensions(cx - 100, y + 85, 200, 20).build()
         )
     }
 
-    // ====== STATS TAB ======
+    // ====== STATS ======
 
     private fun buildStatsTab(cx: Int, y: Int) {
-        // Stats are rendered in the render method (dynamic text)
     }
 
     // ====== RENDER ======
@@ -266,31 +261,29 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
     override fun render(context: DrawContext, mouseX: Int, mouseY: Int, delta: Float) {
         renderBackground(context)
 
-        // Title
         context.drawCenteredTextWithShadow(textRenderer, title, width / 2, 10, 0xFFD700)
 
         val cx = width / 2
         val y = 55
 
-        // Tab-specific labels
         when (currentTab) {
             Tab.GENERAL -> {
-                context.drawTextWithShadow(textRenderer, "Companion Name:", cx - 100, y + 4, 0xAAAAAA)
-                context.drawTextWithShadow(textRenderer, "Autonomy Mode:", cx - 100, y + 40, 0xAAAAAA)
+                context.drawTextWithShadow(textRenderer, "Nom du compagnon :", cx - 100, y + 4, 0xAAAAAA)
+                context.drawTextWithShadow(textRenderer, "Mode d'autonomie :", cx - 100, y + 40, 0xAAAAAA)
             }
             Tab.MORTALITY -> {
-                context.drawTextWithShadow(textRenderer, "Mortality & Needs", cx - 50, y, 0xFF6B6B)
+                context.drawTextWithShadow(textRenderer, "Mortalité & Besoins", cx - 55, y, 0xFF6B6B)
             }
             Tab.BEHAVIOR -> {
-                context.drawTextWithShadow(textRenderer, "Follow Distance: ${config.followDistance.toInt()} blocks", cx - 75, y + 90, 0xFFFFFF)
+                context.drawTextWithShadow(textRenderer, "Distance de suivi : ${config.followDistance.toInt()} blocs", cx - 80, y + 90, 0xFFFFFF)
             }
             Tab.WORKERS -> {
-                context.drawTextWithShadow(textRenderer, "Max Workers: ${config.maxWorkers}", cx - 30, y + 55, 0xFFFFFF)
+                context.drawTextWithShadow(textRenderer, "Workers max : ${config.maxWorkers}", cx - 35, y + 55, 0xFFFFFF)
             }
             Tab.API -> {
-                context.drawTextWithShadow(textRenderer, "API Key:", cx - 100, y + 4, 0xAAAAAA)
-                context.drawTextWithShadow(textRenderer, "Monthly Budget ($):", cx - 100, y + 44, 0xAAAAAA)
-                context.drawTextWithShadow(textRenderer, "USD/month", cx - 10, y + 59, 0x888888)
+                context.drawTextWithShadow(textRenderer, "Clé API :", cx - 100, y + 4, 0xAAAAAA)
+                context.drawTextWithShadow(textRenderer, "Budget mensuel ($) :", cx - 100, y + 44, 0xAAAAAA)
+                context.drawTextWithShadow(textRenderer, "USD/mois", cx - 10, y + 59, 0x888888)
             }
             Tab.STATS -> {
                 val tokens = ClaudeCompanionMod.apiClient.totalTokensUsed
@@ -298,11 +291,11 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
                 val invSize = ClaudeCompanionMod.companionInventory.totalItems()
                 val alive = ClaudeCompanionMod.companionManager.isAlive()
 
-                context.drawTextWithShadow(textRenderer, "--- Session Stats ---", cx - 60, y + 5, 0xFFD700)
-                context.drawTextWithShadow(textRenderer, "Tokens used: $tokens", cx - 80, y + 25, 0xFFFFFF)
-                context.drawTextWithShadow(textRenderer, "Memory entries: $memSize", cx - 80, y + 40, 0xFFFFFF)
-                context.drawTextWithShadow(textRenderer, "Inventory items: $invSize", cx - 80, y + 55, 0xFFFFFF)
-                context.drawTextWithShadow(textRenderer, "Companion: ${if (alive) "Alive" else "Not spawned"}", cx - 80, y + 70, if (alive) 0x6BCB77 else 0xFF6B6B)
+                context.drawTextWithShadow(textRenderer, "--- Stats de session ---", cx - 65, y + 5, 0xFFD700)
+                context.drawTextWithShadow(textRenderer, "Tokens utilisés : $tokens", cx - 80, y + 25, 0xFFFFFF)
+                context.drawTextWithShadow(textRenderer, "Entrées mémoire : $memSize", cx - 80, y + 40, 0xFFFFFF)
+                context.drawTextWithShadow(textRenderer, "Objets inventaire : $invSize", cx - 80, y + 55, 0xFFFFFF)
+                context.drawTextWithShadow(textRenderer, "Compagnon : ${if (alive) "En vie" else "Non invoqué"}", cx - 80, y + 70, if (alive) 0x6BCB77 else 0xFF6B6B)
             }
             else -> {}
         }
@@ -318,7 +311,7 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
         val color = if (value) "§a" else "§c"
         val state = if (value) "ON" else "OFF"
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("$label: $color$state")) {
+            ButtonWidget.builder(Text.literal("$label : $color$state")) {
                 onClick()
             }.dimensions(cx - 100, y, 200, 20).build()
         )
@@ -326,7 +319,7 @@ class ConfigScreen(private val parent: Screen?) : Screen(Text.literal("Claude Co
 
     private fun addCycleButton(cx: Int, y: Int, label: String, currentValue: String, onClick: () -> Unit) {
         addDrawableChild(
-            ButtonWidget.builder(Text.literal("$label: §e$currentValue")) {
+            ButtonWidget.builder(Text.literal("$label : §e$currentValue")) {
                 onClick()
             }.dimensions(cx - 100, y, 200, 20).build()
         )
